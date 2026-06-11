@@ -1,0 +1,59 @@
+# 1 真人 + 8 个 AI 的 9 人局
+#
+# 9 人局自动板子：2 普狼 + 狼王 + 预言家 + 女巫 + 守卫 + 猎人 + 2 平民
+# 角色随机发牌，你（human）也可能抽到狼人或神职。
+#
+# 运行前先设置 API Key：
+#   export ANTHROPIC_API_KEY=sk-ant-...
+# 然后启动交互界面：
+#   uv run llm-werewolf-tui configs/my-game.yaml
+#
+# 控费选项：把 model 换成 claude-sonnet-4-6（约 0.6 倍价格）或
+# claude-haiku-4-5（约 0.2 倍价格）。也可以给不同玩家配不同模型，
+# 混搭出不同的发言风格。
+
+language: zh-CN
+
+players:
+  - name: 我
+    model: human
+
+  - name: 阿尔法
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 贝塔
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 伽马
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 德尔塔
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 艾普西
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 泽塔
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 伊塔
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+  - name: 西塔
+    model: claude-opus-4-8
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY

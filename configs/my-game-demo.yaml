@@ -1,0 +1,38 @@
+# my-game.yaml 的无 API 版本：同样是 9 人局，但 8 个 AI 全部用
+# demo agent（随机行动），不需要任何 API Key。
+# 用来熟悉流程、验证环境，或测试真人交互：
+#   uv run llm-werewolf-tui configs/my-game-demo.yaml
+#
+# 想看一局纯 AI 自动跑完（无需任何输入），把下面的 human 也改成 demo，
+# 再用 console 模式：
+#   uv run llm-werewolf configs/my-game-demo.yaml
+
+language: zh-CN
+
+players:
+  - name: 我
+    model: human
+
+  - name: 阿尔法
+    model: demo
+
+  - name: 贝塔
+    model: demo
+
+  - name: 伽马
+    model: demo
+
+  - name: 德尔塔
+    model: demo
+
+  - name: 艾普西
+    model: demo
+
+  - name: 泽塔
+    model: demo
+
+  - name: 伊塔
+    model: demo
+
+  - name: 西塔
+    model: demo
