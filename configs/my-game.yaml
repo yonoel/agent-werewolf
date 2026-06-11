@@ -1,16 +1,22 @@
-# 1 真人 + 8 个 AI 的 9 人局
+# 1 真人 + 8 个 AI 的 9 人局（AI 走本地 Ollama）
 #
 # 9 人局自动板子：2 普狼 + 狼王 + 预言家 + 女巫 + 守卫 + 猎人 + 2 平民
 # 角色随机发牌，你（human）也可能抽到狼人或神职。
 #
-# 运行前先设置 API Key：
-#   export ANTHROPIC_API_KEY=sk-ant-...
+# 运行前确保本地 Ollama 已启动并拉好模型：
+#   ollama pull qwen3:14b
 # 然后启动交互界面：
 #   uv run llm-werewolf-tui configs/my-game.yaml
 #
-# 控费选项：把 model 换成 claude-sonnet-4-6（约 0.6 倍价格）或
-# claude-haiku-4-5（约 0.2 倍价格）。也可以给不同玩家配不同模型，
-# 混搭出不同的发言风格。
+# 模型建议：狼人杀对推理和伪装要求高，中文局推荐 Qwen 系列，
+# qwen3:14b 起步、qwen3:32b 更好；机器吃紧可降到 qwen3:8b。
+# 把下面的 model 统一替换成你实际 `ollama list` 里的模型名即可。
+#
+# 也可以混搭云端模型（让某几个玩家演技更好），例如：
+#   - name: 某玩家
+#     model: claude-opus-4-8
+#     base_url: https://api.anthropic.com/v1
+#     api_key_env: ANTHROPIC_API_KEY
 
 language: zh-CN
 
@@ -19,41 +25,33 @@ players:
     model: human
 
   - name: 阿尔法
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 贝塔
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 伽马
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 德尔塔
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 艾普西
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 泽塔
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 伊塔
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1
 
   - name: 西塔
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b
+    base_url: http://localhost:11434/v1

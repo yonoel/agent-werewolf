@@ -8,19 +8,19 @@
 
 - **9 人标准局**，角色自动分配：2 普狼 + 狼王 + 预言家 + 女巫 + 守卫 + 猎人 + 2 平民
 - 随机发牌——你可能是好人，也可能抽到狼人或神职
-- AI 玩家通过 Anthropic 的 OpenAI 兼容端点接 Claude，会推理、发言、隐藏身份、投票
+- AI 玩家默认走**本地 Ollama**（OpenAI 兼容端点），完全离线；也可换成 Claude 等任意云端模型
 - 终端 TUI 实时显示发言流，轮到你时输入发言 / 选择行动
 
 ## 快速开始
 
-前置：Python 3.10+，[uv](https://docs.astral.sh/uv/)，一个 [Anthropic API Key](https://console.anthropic.com/settings/keys)。
+前置：Python 3.10+，[uv](https://docs.astral.sh/uv/)，[Ollama](https://ollama.com/)。
 
 ```bash
 # 1. 安装依赖
 uv sync
 
-# 2. 设置 API Key
-export ANTHROPIC_API_KEY=sk-ant-...
+# 2. 准备本地模型（默认配置用 qwen3:14b，可在 configs/my-game.yaml 里改）
+ollama pull qwen3:14b
 
 # 3. 开局！
 uv run llm-werewolf-tui configs/my-game.yaml
@@ -50,15 +50,14 @@ players:
     model: human         # 真人玩家，终端输入
 
   - name: 阿尔法
-    model: claude-opus-4-8
-    base_url: https://api.anthropic.com/v1
-    api_key_env: ANTHROPIC_API_KEY
+    model: qwen3:14b     # 本地 Ollama，不需要 api_key_env
+    base_url: http://localhost:11434/v1
 ```
 
 - 玩家数量 6–20 人，角色板子按人数自动生成
 - `model: human` 真人、`model: demo` 测试 bot，其余填任意 OpenAI 兼容模型名
-- **控制费用**：把模型换成 `claude-sonnet-4-6` 或 `claude-haiku-4-5`；一局 9 人局多轮发言下来 token 消耗不小
-- **混搭模型**：每个玩家可以配不同的 `model` / `base_url`（OpenAI、DeepSeek、本地 Ollama……），让桌上风格各异
+- **本地模型选型**：狼人杀对推理和伪装要求高，中文局推荐 Qwen 系列（`qwen3:14b` 起步，`qwen3:32b` 更好），太小的模型发言会比较混乱
+- **混搭模型**：每个玩家可以配不同的 `model` / `base_url`，比如部分玩家走云端 Claude（`model: claude-opus-4-8` + `base_url: https://api.anthropic.com/v1` + `api_key_env: ANTHROPIC_API_KEY`），让桌上风格各异
 
 引擎本身的完整文档（20+ 角色、规则细节、TUI 操作）见上游项目的 [README.zh-CN.md](README.zh-CN.md)。
 
