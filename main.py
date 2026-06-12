@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
 # flake8: noqa: E501
-"""狼人杀：1 个真人 + 8 个本地 Ollama AI。
+"""狼人杀：1 个真人 + 8 个 AI（云端 DeepSeek 或本地 Ollama）。
 
 用法：
+    export DEEPSEEK_API_KEY=sk-...     # 设了就走云端 DeepSeek（推荐，快）
     uv run main.py                     # 你 + 8 个 AI，标准玩法
     NO_HUMAN=1 uv run main.py          # 9 个 AI 互杀，你当上帝观战
     GOD_VIEW=1 uv run main.py          # 真人玩但开上帝视角（剧透，调试用）
-    WEREWOLF_MODEL=qwen2.5:14b uv run main.py   # 换模型
 
 环境变量：
-    OLLAMA_HOST      Ollama 地址，默认 http://localhost:11434
-    WEREWOLF_MODEL   模型名，默认 qwen2.5:14b
-    HUMAN_NAME       你的游戏内昵称，默认 小宇
+    DEEPSEEK_API_KEY   设置后 AI 走云端 DeepSeek，不设则走本地 Ollama
+    WEREWOLF_MODEL     模型名，默认 deepseek-chat / qwen2.5:14b
+    OLLAMA_HOST        Ollama 地址，默认 http://localhost:11434
+    HUMAN_NAME         你的游戏内昵称，默认 小宇
 """
 import asyncio
 import logging
@@ -20,14 +21,31 @@ import os
 from game import werewolves_game
 
 from agentscope.agent import ReActAgent, UserAgent
-from agentscope.formatter import OllamaMultiAgentFormatter
+from agentscope.formatter import (
+    DeepSeekMultiAgentFormatter,
+    OllamaMultiAgentFormatter,
+)
 from agentscope.message import Msg
-from agentscope.model import OllamaChatModel
+from agentscope.model import OllamaChatModel, OpenAIChatModel
 from agentscope.session import JSONSession
 
+# ===== AI 后端 =====
+# 设置了 DEEPSEEK_API_KEY 就走云端 DeepSeek（快、不吃本机内存），
+# 否则走本地 Ollama。密钥只从环境变量读，绝不要写进代码或提交。
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY")
+DEEPSEEK_BASE_URL = os.environ.get(
+    "DEEPSEEK_BASE_URL",
+    "https://api.deepseek.com",
+)
+USE_DEEPSEEK = bool(DEEPSEEK_API_KEY)
+
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-# 默认模型。用 `ollama list` 看你有什么模型。
-MODEL_NAME = os.environ.get("WEREWOLF_MODEL", "qwen2.5:14b")
+# 默认模型：DeepSeek 用 deepseek-chat（V3，快且便宜；deepseek-reasoner
+# 更强但慢），本地用 `ollama list` 里有的模型。
+MODEL_NAME = os.environ.get(
+    "WEREWOLF_MODEL",
+    "deepseek-chat" if USE_DEEPSEEK else "qwen2.5:14b",
+)
 # 上下文窗口：Ollama 默认 4k 不够一局对话（后期 AI 会失忆），这里显式
 # 给 16k；别贪大——64k 的 KV cache 会多吃好几个 G 内存，小内存机器会
 # 卡死在 swap 上。
@@ -149,11 +167,17 @@ class HumanPlayer(UserAgent):
 
 
 def get_ai_player(name: str, persona: str) -> ReActAgent:
-    """创建一个接本地 Ollama 的 AI 玩家。"""
-    agent = ReActAgent(
-        name=name,
-        sys_prompt=build_sys_prompt(name, persona),
-        model=OllamaChatModel(
+    """创建一个 AI 玩家（云端 DeepSeek 或本地 Ollama）。"""
+    if USE_DEEPSEEK:
+        model = OpenAIChatModel(
+            model_name=MODEL_NAME,
+            api_key=DEEPSEEK_API_KEY,
+            stream=False,
+            client_kwargs={"base_url": DEEPSEEK_BASE_URL},
+        )
+        formatter = DeepSeekMultiAgentFormatter()
+    else:
+        model = OllamaChatModel(
             model_name=MODEL_NAME,
             host=OLLAMA_HOST,
             stream=False,
@@ -162,8 +186,14 @@ def get_ai_player(name: str, persona: str) -> ReActAgent:
             # 忽略系统代理（http_proxy 等环境变量）。机器上开着 Clash/V2Ray
             # 这类代理时，发往 localhost 的请求会被代理劫持并返回 502。
             client_kwargs={"trust_env": False},
-        ),
-        formatter=OllamaMultiAgentFormatter(),
+        )
+        formatter = OllamaMultiAgentFormatter()
+
+    agent = ReActAgent(
+        name=name,
+        sys_prompt=build_sys_prompt(name, persona),
+        model=model,
+        formatter=formatter,
     )
     if not GOD_VIEW:
         agent.set_console_output_enabled(False)

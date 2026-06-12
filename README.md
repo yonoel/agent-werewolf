@@ -1,6 +1,6 @@
 # agent-werewolf 🐺
 
-一个人也能开的狼人杀：**你是全场唯一的真人，其余 8 名玩家全部由 LLM agent 扮演**，AI 跑在你本地的 Ollama 上，完全离线。
+一个人也能开的狼人杀：**你是全场唯一的真人，其余 8 名玩家全部由 LLM agent 扮演**。AI 后端二选一：云端 DeepSeek（快），或本地 Ollama（完全离线）。
 
 基于 [AgentScope](https://github.com/agentscope-ai/agentscope) 多智能体框架与其官方[狼人杀样例](https://github.com/agentscope-ai/agentscope-samples/tree/main/games/game_werewolves)（Apache-2.0，pin 于 samples commit `c7f3174`）改造。
 
@@ -19,24 +19,29 @@
 
 ## 快速开始
 
-前置：Python 3.11+、[uv](https://docs.astral.sh/uv/)、[Ollama](https://ollama.com/)。
+前置：Python 3.11+、[uv](https://docs.astral.sh/uv/)。
+
+**方式 A：云端 DeepSeek（推荐——快、不吃本机内存）**
 
 ```bash
-# 1. 装依赖
 uv sync
-
-# 2. 准备本地模型（默认 qwen2.5:14b；上下文窗口由 WEREWOLF_NUM_CTX 控制，默认 16k）
-ollama pull qwen2.5:14b
-
-# 3. 开局！
+export DEEPSEEK_API_KEY=sk-...   # 你的 DeepSeek 密钥，只放环境变量，别写进文件
 uv run main.py
+```
+
+**方式 B：本地 Ollama（完全离线）**
+
+```bash
+uv sync
+ollama pull qwen2.5:14b          # 默认模型；上下文由 WEREWOLF_NUM_CTX 控制，默认 16k
+uv run main.py                   # 不设 DEEPSEEK_API_KEY 就自动走 Ollama
 ```
 
 其他玩法：
 
 ```bash
 NO_HUMAN=1 uv run main.py              # 9 个 AI 互杀，你开上帝视角观战
-WEREWOLF_MODEL=qwen3:14b uv run main.py     # 换模型（qwen3 可加 WEREWOLF_THINKING=1 强化推理）
+WEREWOLF_MODEL=deepseek-reasoner uv run main.py   # 换模型（推理更强但更慢更贵）
 HUMAN_NAME=老钱 uv run main.py          # 改你的游戏内昵称
 GOD_VIEW=1 uv run main.py              # 真人玩但开天眼（剧透，调试用）
 OLLAMA_HOST=http://192.168.1.5:11434 uv run main.py   # Ollama 在别的机器
