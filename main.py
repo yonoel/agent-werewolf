@@ -17,6 +17,11 @@
 import asyncio
 import logging
 import os
+import sys
+
+# 让 input() 按字符（而非字节）处理退格——否则中文输入时按退格会删出
+# 半个汉字，导致 UnicodeDecodeError 崩溃。
+import readline  # noqa: F401  pylint: disable=unused-import
 
 from game import werewolves_game
 
@@ -202,6 +207,12 @@ def get_ai_player(name: str, persona: str) -> ReActAgent:
 
 async def main() -> None:
     """The main entry point for the werewolf game."""
+    # 保险丝：万一输入流里还是混进坏字节（半个汉字），用 � 替代而不是崩溃
+    try:
+        sys.stdin.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
     # agentscope 的 WARNING/INFO 日志会刷屏破坏游戏体验，只留 ERROR
     logging.getLogger("as").setLevel(logging.ERROR)
 
