@@ -6,11 +6,11 @@
     uv run main.py                     # 你 + 8 个 AI，标准玩法
     NO_HUMAN=1 uv run main.py          # 9 个 AI 互杀，你当上帝观战
     GOD_VIEW=1 uv run main.py          # 真人玩但开上帝视角（剧透，调试用）
-    WEREWOLF_MODEL=qwen3:32b uv run main.py   # 换模型
+    WEREWOLF_MODEL=qwen2.5:14b uv run main.py   # 换模型
 
 环境变量：
     OLLAMA_HOST      Ollama 地址，默认 http://localhost:11434
-    WEREWOLF_MODEL   模型名，默认 qwen3:14b
+    WEREWOLF_MODEL   模型名，默认 qwen2.5:14b-64k
     HUMAN_NAME       你的游戏内昵称，默认 小宇
 """
 import asyncio
@@ -26,7 +26,13 @@ from agentscope.model import OllamaChatModel
 from agentscope.session import JSONSession
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-MODEL_NAME = os.environ.get("WEREWOLF_MODEL", "qwen3:14b")
+# 默认模型。狼人杀全场对话很长，优先选大上下文的变体（Ollama 默认
+# num_ctx 只有 4k，后期 AI 会"失忆"）。用 `ollama list` 看你有什么模型。
+MODEL_NAME = os.environ.get("WEREWOLF_MODEL", "qwen2.5:14b-64k")
+# 思考开关：未设置时不向 Ollama 传 think 参数（兼容 qwen2.5 等非思考
+# 模型）。qwen3 等思考模型可设 WEREWOLF_THINKING=0 提速 / =1 强化推理。
+_thinking_env = os.environ.get("WEREWOLF_THINKING")
+ENABLE_THINKING = None if _thinking_env is None else _thinking_env == "1"
 HUMAN_NAME = os.environ.get("HUMAN_NAME", "小宇")
 NO_HUMAN = os.environ.get("NO_HUMAN") == "1"
 # 观战/调试用。真人玩时开启会剧透所有隐藏信息。
@@ -148,9 +154,7 @@ def get_ai_player(name: str, persona: str) -> ReActAgent:
             model_name=MODEL_NAME,
             host=OLLAMA_HOST,
             stream=False,
-            # qwen3 等思考模型的思考过程由 Ollama 单独返回，不会混进发言；
-            # 关掉可以显著提速，想要更强的推理可改为 True。
-            enable_thinking=False,
+            enable_thinking=ENABLE_THINKING,
             # 忽略系统代理（http_proxy 等环境变量）。机器上开着 Clash/V2Ray
             # 这类代理时，发往 localhost 的请求会被代理劫持并返回 502。
             client_kwargs={"trust_env": False},

@@ -19,14 +19,14 @@
 
 ## 快速开始
 
-前置：Python 3.12+、[uv](https://docs.astral.sh/uv/)、[Ollama](https://ollama.com/)。
+前置：Python 3.11+、[uv](https://docs.astral.sh/uv/)、[Ollama](https://ollama.com/)。
 
 ```bash
 # 1. 装依赖
 uv sync
 
-# 2. 准备本地模型（默认 qwen3:14b，狼人杀吃推理能力，建议 14b 起步）
-ollama pull qwen3:14b
+# 2. 准备本地模型（默认 qwen2.5:14b-64k，狼人杀对话很长，建议用大上下文变体、14b 起步）
+ollama pull qwen2.5:14b
 
 # 3. 开局！
 uv run main.py
@@ -36,7 +36,7 @@ uv run main.py
 
 ```bash
 NO_HUMAN=1 uv run main.py              # 9 个 AI 互杀，你开上帝视角观战
-WEREWOLF_MODEL=qwen3:32b uv run main.py   # 换模型
+WEREWOLF_MODEL=qwen3:14b uv run main.py     # 换模型（qwen3 可加 WEREWOLF_THINKING=1 强化推理）
 HUMAN_NAME=老钱 uv run main.py          # 改你的游戏内昵称
 GOD_VIEW=1 uv run main.py              # 真人玩但开天眼（剧透，调试用）
 OLLAMA_HOST=http://192.168.1.5:11434 uv run main.py   # Ollama 在别的机器
