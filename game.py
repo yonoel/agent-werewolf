@@ -142,6 +142,11 @@ async def werewolves_game(
             await alive_players_hub.broadcast(
                 await moderator(Prompts.to_all_night),
             )
+            if not god_view:
+                print(
+                    "\n⏳ 夜晚行动中（狼人讨论→女巫→预言家依次行动，"
+                    "本地模型推理较慢，可能要等几分钟）...",
+                )
             killed_player, poisoned_player, shot_player = None, None, None
 
             # Werewolves discuss
