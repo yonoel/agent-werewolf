@@ -151,6 +151,9 @@ def get_ai_player(name: str, persona: str) -> ReActAgent:
             # qwen3 等思考模型的思考过程由 Ollama 单独返回，不会混进发言；
             # 关掉可以显著提速，想要更强的推理可改为 True。
             enable_thinking=False,
+            # 忽略系统代理（http_proxy 等环境变量）。机器上开着 Clash/V2Ray
+            # 这类代理时，发往 localhost 的请求会被代理劫持并返回 502。
+            client_kwargs={"trust_env": False},
         ),
         formatter=OllamaMultiAgentFormatter(),
     )
